@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NumSys - Pembelajaran Sistem Bilangan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.08); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .animate-ring {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 font-sans text-slate-800 antialiased min-h-screen flex justify-center selection:bg-indigo-500 selection:text-white">
+
+    <!-- Container Smartphone/APK Screen -->
+    <div class="w-full max-w-md bg-white min-h-screen flex flex-col shadow-2xl relative overflow-hidden border-x border-slate-700/30">
+        
+        <!-- TOP APP BAR / STATS -->
+        <header class="glass-header sticky top-0 z-30 px-4 py-3 border-b border-slate-100 flex items-center justify-between shadow-xs">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-700 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 font-mono font-bold text-xs">
+                    01
+                </div>
+                <div>
+                    <h1 class="font-heading font-bold text-sm leading-tight text-slate-800">NumSys Lab</h1>
+                    <p class="text-[10px] text-slate-400 font-medium">Kuasai Konversi & Logika Bilangan</p>
+                </div>
+            </div>
+
+            <!-- Stats Bar (Streak & XP) -->
+            <div class="flex items-center space-x-1.5 text-xs font-bold">
+                <!-- Streak Tag -->
+                <div class="flex items-center space-x-1 bg-amber-50 border border-amber-200 px-2 py-1 rounded-full text-amber-600 shadow-xs text-[11px]">
+                    <span>🔥</span>
+                    <span id="streakCount">4 Hari</span>
+                </div>
+
+                <!-- XP Tag -->
+                <div class="flex items-center space-x-1 bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-full text-indigo-600 shadow-xs text-[11px]">
+                    <span>💎</span>
+                    <span id="xpCount">240XP</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- KONTEN DINAMIS UTAMA -->
+        <main id="mainContainer" class="flex-1 overflow-y-auto pb-24 px-4 pt-3.5 space-y-4 hide-scrollbar">
+
+            <!-- TAB 1: KONVERTER DILENGKAPI CARA KERJA -->
+            <section id="viewConverter" class="space-y-4 block">
+                <!-- Visual Interactive 8-Bit Switcher -->
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 p-4 rounded-2xl text-white shadow-md border border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-1">
+                            <i data-lucide="sliders" class="w-3.5 h-3.5"></i> SAKLAR INTERAKTIF 8-BIT
+                        </span>
+                        <span id="bitValueDisplay" class="font-mono text-xs bg-indigo-500/30 text-indigo-200 px-2 py-0.5 rounded-md border border-indigo-500/40 font-bold">
+                            Dec: 25
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mb-3">Ketuk saklar bit di bawah untuk memahami bobot pangkat $2^n$!</p>
+                    
+                    <div class="grid grid-cols-8 gap-1.5 text-center" id="bitSwitchContainer">
+                        <!-- Bit switches generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Input Konverter Real-Time -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-heading font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                            <i data-lucide="repeat" class="w-4 h-4 text-indigo-600"></i>
+                            Kalkulator Konversi Multi-Basis
+                        </h3>
+                        <button onclick="clearConverter()" class="text-[11px] text-slate-400 hover:text-rose-500 font-semibold flex items-center gap-0.5">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset
+                        </button>
+                    </div>
+
+                    <!-- Input Grid -->
+                    <div class="space-y-2.5">
+                        <!-- Desimal -->
+                        <div class="relative">
+                            <label class="text-[11px] font-bold text-slate-600 block mb-1 flex items-center justify-between">
+                                <span>Desimal (Basis 10)</span>
+                                <span class="text-[10px] text-slate-400 font-normal">Digit: 0-9</span>
+                            </label>
+                            <input id="inputDec" type="number" placeholder="Contoh: 25" oninput="convertFrom('dec', this.value)"
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <!-- Biner -->
+                        <div class="relative">
+                            <label class="text-[11px] font-bold text-slate-600 block mb-1 flex items-center justify-between">
+                                <span>Biner (Basis 2)</span>
+                                <span class="text-[10px] text-slate-400 font-normal">Digit: 0, 1</span>
+                            </label>
+                            <input id="inputBin" type="text" placeholder="Contoh: 11001" oninput="convertFrom('bin', this.value)"
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <!-- Oktal -->
+                        <div class="relative">
+                            <label class="text-[11px] font-bold text-slate-600 block mb-1 flex items-center justify-between">
+                                <span>Oktal (Basis 8)</span>
+                                <span class="text-[10px] text-slate-400 font-normal">Digit: 0-7</span>
+                            </label>
+                            <input id="inputOct" type="text" placeholder="Contoh: 31" oninput="convertFrom('oct', this.value)"
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <!-- Heksadesimal -->
+                        <div class="relative">
+                            <label class="text-[11px] font-bold text-slate-600 block mb-1 flex items-center justify-between">
+                                <span>Heksadesimal (Basis 16)</span>
+                                <span class="text-[10px] text-slate-400 font-normal">Digit: 0-9, A-F</span>
+                            </label>
+                            <input id="inputHex" type="text" placeholder="Contoh: 19" oninput="convertFrom('hex', this.value)"
+                                class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARA DAN PENJELASAN LANGKAH-LANGKAH (STEP-BY-STEP) -->
+                <div class="bg-indigo-50/60 rounded-2xl border border-indigo-100 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-heading font-bold text-xs uppercase tracking-wider text-indigo-950 flex items-center gap-1.5">
+                            <i data-lucide="binary" class="w-4 h-4 text-indigo-600"></i>
+                            Langkah & Cara Perhitungan
+                        </h4>
+                        <span id="stepModeBadge" class="text-[10px] bg-indigo-200 text-indigo-900 px-2 py-0.5 rounded-full font-bold">
+                            Otomatis
+                        </span>
+                    </div>
+
+                    <div id="stepsContainer" class="space-y-3 text-xs text-slate-700 font-mono">
+                        <!-- Default Langkah Perhitungan Desimal 25 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: MATERI & TEORI PEMBELAJARAN -->
+            <section id="viewTheory" class="space-y-4 hidden">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-heading font-bold text-base text-slate-800">Materi Sistem Bilangan</h2>
+                        <p class="text-xs text-slate-500">Pahami konsep dasar, radiks, dan tabel perbandingan</p>
+                    </div>
+                </div>
+
+                <!-- Accordion Materi -->
+                <div class="space-y-3" id="theoryAccordion">
+                    <!-- Desimal -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 font-mono font-bold flex items-center justify-center text-xs">10</span>
+                                <h4 class="font-bold text-xs text-slate-800">Desimal (Denary)</h4>
+                            </div>
+                            <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Radiks 10</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Sistem bilangan yang kita gunakan sehari-hari. Menggunakan 10 simbol: <strong>0, 1, 2, 3, 4, 5, 6, 7, 8, 9</strong>. Nilai tempat tiap digit adalah kelipatan perpangkatan 10 ($10^0, 10^1, 10^2, \dots$).
+                        </p>
+                    </div>
+
+                    <!-- Biner -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-mono font-bold flex items-center justify-center text-xs">2</span>
+                                <h4 class="font-bold text-xs text-slate-800">Biner (Binary)</h4>
+                            </div>
+                            <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Radiks 2</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Bahasa dasar mikroprosesor komputer digital. Hanya terdiri dari dua simbol: <strong>0 (Off)</strong> dan <strong>1 (On)</strong>. Setiap digit disebut <em>Bit</em>. Nilai tempat adalah kelipatan perpangkatan 2 ($1, 2, 4, 8, 16, 32, \dots$).
+                        </p>
+                    </div>
+
+                    <!-- Oktal -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-mono font-bold flex items-center justify-center text-xs">8</span>
+                                <h4 class="font-bold text-xs text-slate-800">Oktal (Octal)</h4>
+                            </div>
+                            <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Radiks 8</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Menggunakan 8 simbol: <strong>0, 1, 2, 3, 4, 5, 6, 7</strong>. Sangat efisien karena 1 digit oktal mewakili tepat 3 bit biner ($2^3 = 8$). Sering digunakan pada perizinan file sistem Unix/Linux.
+                        </p>
+                    </div>
+
+                    <!-- Heksadesimal -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 font-mono font-bold flex items-center justify-center text-xs">16</span>
+                                <h4 class="font-bold text-xs text-slate-800">Heksadesimal (Hex)</h4>
+                            </div>
+                            <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Radiks 16</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                            Menggunakan 16 simbol: <strong>0–9</strong> dan huruf <strong>A (10), B (11), C (12), D (13), E (14), F (15)</strong>. 1 digit Hex mewakili 4 bit (nibble).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tabel Konversi Cepat 0-15 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <h4 class="font-heading font-bold text-xs uppercase tracking-wider text-slate-800 mb-2.5">
+                        Tabel Ekuivalensi Cepat (0 - 15)
+                    </h4>
+                    <div class="overflow-x-auto text-[11px] font-mono">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400">
+                                    <th class="py-1 px-2 font-semibold">Dec (10)</th>
+                                    <th class="py-1 px-2 font-semibold">Bin (2)</th>
+                                    <th class="py-1 px-2 font-semibold">Oct (8)</th>
+                                    <th class="py-1 px-2 font-semibold">Hex (16)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quickTableBody" class="divide-y divide-slate-100 text-slate-700">
+                                <!-- Generated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: TUTORIAL VIDEO (YOUTUBE RESMI & ANIMASI LANGKAH INTERAKTIF) -->
+            <section id="viewTutorial" class="space-y-4 hidden">
+                <div class="bg-gradient-to-r from-red-600 via-rose-600 to-indigo-700 p-4 rounded-2xl text-white shadow-md">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider">Modul Video & Animasi</span>
+                            <h3 class="font-heading font-bold text-base mt-1">Tutorial Konversi Bilangan</h3>
+                            <p class="text-rose-100 text-xs mt-0.5">Video YouTube Bahasa Indonesia & Simulasi Animasi Langkah</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-xl shadow-inner">
+                            🎬
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DROPDOWN SELECTOR KONVERSI -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+                    <label for="conversionSelect" class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                        <span class="flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-3.5 h-3.5 text-red-600"></i> Pilih Topik Konversi:
+                        </span>
+                        <span id="videoTopicBadge" class="text-[10px] text-red-600 font-semibold bg-red-50 px-2 py-0.5 rounded-full border border-red-100">Topik Terpilih</span>
+                    </label>
+                    <div class="relative">
+                        <select id="conversionSelect" onchange="onSelectConversionChange(this.value)"
+                            class="w-full appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition cursor-pointer pr-9">
+                            <option value="dec_bin">1. Desimal ➔ Biner (Bagi 2 Berulang)</option>
+                            <option value="bin_dec">2. Biner ➔ Desimal (Bobot Pangkat 2ⁿ)</option>
+                            <option value="dec_hex">3. Desimal ➔ Heksadesimal (Bagi 16)</option>
+                            <option value="bin_hex">4. Biner ➔ Heksadesimal (Grup 4-Bit)</option>
+                            <option value="oct_all">5. Oktal ➔ Desimal & Biner</option>
+                            <option value="hex_bin">6. Heksadesimal ➔ Biner (Grup 4-Bit)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1. VIDEO YOUTUBE INDONESIA -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-heading font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="youtube" class="w-4 h-4 text-red-600"></i>
+                            Video Pembelajaran YouTube
+                        </h4>
+                        <span class="text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded-full font-bold border border-red-100">
+                            Bahasa Indonesia
+                        </span>
+                    </div>
+
+                    <!-- Frame YouTube Video -->
+                    <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-black aspect-video flex items-center justify-center shadow-md">
+                        <!-- Iframe YouTube -->
+                        <iframe id="youtubeIframe" class="w-full h-full hidden" 
+                            src="" 
+                            title="Video Tutorial YouTube" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowfullscreen>
+                        </iframe>
+
+                        <!-- Cover Thumbnail & Play Button -->
+                        <div id="youtubePosterCover" class="absolute inset-0 bg-slate-900 flex flex-col justify-between p-3.5 cursor-pointer" onclick="playYouTubeEmbed()">
+                            <img id="ytThumbnailImg" src="https://img.youtube.com/vi/C7AkrIZ94lU/hqdefault.jpg" alt="Thumbnail Video" class="absolute inset-0 w-full h-full object-cover opacity-60">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/60"></div>
+
+                            <div class="relative z-10 flex justify-between items-center">
+                                <span class="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 shadow">
+                                    <i data-lucide="play" class="w-2.5 h-2.5 fill-current"></i> YOUTUBE HD
+                                </span>
+                                <span id="ytChannelName" class="text-[10px] text-slate-200 bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs font-medium">
+                                    Kelas Komputer Online
+                                </span>
+                            </div>
+
+                            <div class="relative z-10 flex items-center space-x-3 my-auto">
+                                <div class="relative flex items-center justify-center">
+                                    <div class="absolute w-12 h-12 rounded-full bg-red-600/50 animate-ring"></div>
+                                    <div class="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center shadow-xl group-hover:scale-110 active:scale-95 transition shrink-0">
+                                        <i data-lucide="play" class="w-6 h-6 fill-current ml-0.5"></i>
+                                    </div>
+                                </div>
+                                <div class="text-white min-w-0">
+                                    <h5 id="ytVideoTitle" class="font-bold text-xs line-clamp-2 leading-snug">
+                                        Tutorial Konversi Desimal ke Biner
+                                    </h5>
+                                    <p class="text-[10px] text-amber-300 mt-0.5 font-medium">
+                                        Ketuk untuk memutar video
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="relative z-10 text-[9px] text-slate-300 text-right">
+                                Putar via YouTube Stream
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Kontrol YouTube -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button onclick="playYouTubeEmbed()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-2.5 rounded-xl transition text-xs shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.98]">
+                            <i data-lucide="play-circle" class="w-4 h-4"></i>
+                            <span id="btnPlayYtText">Putar di Sini</span>
+                        </button>
+                        <a id="externalYoutubeLink" href="https://www.youtube.com/watch?v=C7AkrIZ94lU" target="_blank" rel="noopener noreferrer" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 px-2.5 rounded-xl transition text-xs flex items-center justify-center gap-1.5 border border-slate-200 active:scale-[0.98]">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5 text-red-600"></i>
+                            <span>Buka di App YouTube</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 2. SIMULASI ANIMASI LANGKAH INTERAKTIF (DENGAN TOMBOL KEMBALI & NEXT) -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-heading font-bold text-xs uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+                                Simulasi Animasi Langkah (Pendamping)
+                            </h4>
+                            <p class="text-[10px] text-slate-400">Pahami konsep langkah per langkah secara visual</p>
+                        </div>
+                        <span id="stepProgressBadge" class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full font-bold border border-indigo-100 font-mono">
+                            Langkah 1/5
+                        </span>
+                    </div>
+
+                    <!-- Display Papan Animasi Langkah -->
+                    <div class="bg-slate-950 text-white rounded-2xl p-4 border border-slate-800 shadow-inner relative overflow-hidden min-h-[175px] flex flex-col justify-between">
+                        <!-- Background glow effect -->
+                        <div class="absolute -top-10 -right-10 w-28 h-28 bg-indigo-600/20 rounded-full blur-2xl pointer-events-none"></div>
+
+                        <!-- Header Langkah Card -->
+                        <div class="relative z-10 flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span id="animStepTag" class="text-[10px] uppercase tracking-wider font-bold text-indigo-400 flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> LANGKAH PERHITUNGAN
+                            </span>
+                            <span id="animTopicTitle" class="text-[10px] text-slate-400 font-mono truncate max-w-[170px]">
+                                Desimal ➔ Biner
+                            </span>
+                        </div>
+
+                        <!-- Konten Utama Langkah -->
+                        <div class="relative z-10 py-3 space-y-1.5">
+                            <h5 id="animStepHeader" class="text-sm font-bold text-sky-300 font-heading">
+                                1. Pembagian Awal
+                            </h5>
+                            <p id="animStepDesc" class="text-xs text-slate-300 leading-relaxed font-sans">
+                                25 dibagi 2 menghasilkan 12 dengan sisa pembagian 1.
+                            </p>
+                            <!-- Highlight Box Rumus -->
+                            <div class="mt-2 p-2.5 rounded-xl bg-slate-900 border border-slate-700/80 font-mono text-xs text-emerald-400 font-bold whitespace-pre-line leading-relaxed" id="animStepFormula">
+                                25 ÷ 2 = 12  [Sisa: 1] ◄ (Bit Terakhir)
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar Langkah -->
+                        <div class="relative z-10 w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
+                            <div id="animStepProgressBar" class="bg-gradient-to-r from-indigo-500 to-sky-400 h-full w-1/5 transition-all duration-300 rounded-full"></div>
+                        </div>
+                    </div>
+
+                    <!-- TOMBOL KEMBALI & NEXT UNTUK LANGKAH -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button onclick="prevStepAnimation()" id="btnPrevStep" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-3 rounded-xl transition text-xs flex items-center justify-center gap-1.5 border border-slate-200 active:scale-[0.98]">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            <span>Kembali</span>
+                        </button>
+                        <button onclick="nextStepAnimation()" id="btnNextStep" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl transition text-xs shadow-md shadow-indigo-100 flex items-center justify-center gap-1.5 active:scale-[0.98]">
+                            <span>Langkah Berikutnya</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Ringkasan Inti Konversi -->
+                    <div class="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-1">
+                        <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1">
+                            <i data-lucide="info" class="w-3.5 h-3.5 text-indigo-600"></i> Inti Langkah Konversi:
+                        </span>
+                        <p id="tutorialKeyNotes" class="text-[11px] text-slate-600 leading-relaxed font-sans">
+                            Bagi bilangan desimal secara berulang dengan 2. Simpan setiap sisa pembagian (0 atau 1). Tuliskan sisa bagi dari urutan paling bawah ke atas.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: LATIHAN SOAL & KUIS CERDAS -->
+            <section id="viewQuiz" class="space-y-4 hidden">
+                <div class="bg-gradient-to-r from-indigo-600 to-violet-600 p-4 rounded-2xl text-white shadow-md">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-full uppercase">Kuis Kilat Interaktif</span>
+                            <h3 class="font-heading font-bold text-base mt-1">Uji Pemahaman Konversi</h3>
+                            <p class="text-indigo-100 text-xs mt-0.5">Jawab benar untuk mendapatkan +15 XP per soal!</p>
+                        </div>
+                        <div class="text-3xl">🎯</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-400 border-b border-slate-100 pb-2">
+                        <span id="quizBadgeSource" class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md font-mono text-[11px]">Soal Kuis</span>
+                        <span id="quizScoreText" class="text-emerald-600 font-bold">Skor: 0</span>
+                    </div>
+
+                    <div class="py-1">
+                        <p class="text-xs text-slate-500 mb-1">Konversikan bilangan berikut:</p>
+                        <h4 id="quizTargetQuestion" class="font-mono text-xl font-extrabold text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+                            Desimal 25 ke Biner
+                        </h4>
+                    </div>
+
+                    <div id="quizChoices" class="space-y-2 pt-1">
+                        <!-- Pilihan Ganda dibuat dinamis -->
+                    </div>
+
+                    <div id="quizAnswerFeedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+                    <button id="quizNextBtn" onclick="generateNewQuizQuestion()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition text-xs shadow-md shadow-indigo-100 mt-2">
+                        Buat Soal Baru
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- NOTIFIKASI TOAST -->
+        <div id="toastNotification" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-full text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center space-x-1.5">
+            <span id="toastIcon">✨</span>
+            <span id="toastMessage">Pesan Notifikasi</span>
+        </div>
+
+        <!-- BOTTOM NAVIGATION BAR (4 MENU: Termasuk Tutorial di samping Latihan Soal) -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 flex justify-around items-center z-40">
+            <button onclick="switchTab('converter')" id="tabConverter" class="flex flex-col items-center p-1.5 rounded-xl text-indigo-600 transition flex-1">
+                <i data-lucide="calculator" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Konverter</span>
+            </button>
+            <button onclick="switchTab('theory')" id="tabTheory" class="flex flex-col items-center p-1.5 rounded-xl text-slate-400 hover:text-slate-600 transition flex-1">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Teori</span>
+            </button>
+            <button onclick="switchTab('tutorial')" id="tabTutorial" class="flex flex-col items-center p-1.5 rounded-xl text-slate-400 hover:text-slate-600 transition flex-1">
+                <i data-lucide="video" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Tutorial</span>
+            </button>
+            <button onclick="switchTab('quiz')" id="tabQuiz" class="flex flex-col items-center p-1.5 rounded-xl text-slate-400 hover:text-slate-600 transition flex-1">
+                <i data-lucide="help-circle" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold mt-1">Latihan Soal</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIKA APLIKASI -->
+    <script>
+        // Database Video YouTube & Simulasi Langkah Interaktif
+        const TUTORIAL_DATABASE = {
+            dec_bin: {
+                title: 'Konversi Desimal ke Biner (Metode Bagi 2 & Sisa Modulo)',
+                shortName: 'Desimal ➔ Biner',
+                ytId: 'C7AkrIZ94lU',
+                ytChannel: 'Kelas Komputer Online',
+                ytUrl: 'https://www.youtube.com/watch?v=C7AkrIZ94lU',
+                notes: 'Bagi bilangan desimal secara berulang dengan 2. Simpan setiap sisa pembagian (0 atau 1). Tuliskan sisa bagi dari urutan paling bawah (terakhir) ke atas untuk menghasilkan digit biner.',
+                steps: [
+                    { title: "Pengenalan Konversi", desc: "Kita akan mengubah bilangan Desimal 25 ke bilangan Biner (Basis 2).", formula: "Soal: 25₁₀ = ......₂ ?" },
+                    { title: "Langkah 1: Bagi 2 Pertama", desc: "Bagi 25 dengan 2. Dihasilkan 12 dengan sisa pembagian 1.", formula: "25 ÷ 2 = 12  [Sisa: 1] ◄ (Bit Paling Kanan/LSB)" },
+                    { title: "Langkah 2: Lanjutkan Pembagian", desc: "Bagi hasil 12 dengan 2. Dihasilkan 6 sisa 0.", formula: "12 ÷ 2 = 6   [Sisa: 0]" },
+                    { title: "Langkah 3: Bagi 6 dengan 2", desc: "Bagi 6 dengan 2. Dihasilkan 3 sisa 0.", formula: "6 ÷ 2 = 3    [Sisa: 0]" },
+                    { title: "Langkah 4: Bagi 3 dengan 2", desc: "Bagi 3 dengan 2. Dihasilkan 1 sisa 1.", formula: "3 ÷ 2 = 1    [Sisa: 1]" },
+                    { title: "Langkah 5: Pembagian Terakhir", desc: "Bagi 1 dengan 2. Dihasilkan 0 sisa 1.", formula: "1 ÷ 2 = 0    [Sisa: 1] ◄ (Bit Paling Kiri/MSB)" },
+                    { title: "Hasil Akhir", desc: "Baca seluruh sisa pembagian dari urutan PALING BAWAH ke ATAS.", formula: "Hasil: 25₁₀ = 11001₂  ✓ (SELESAI)" }
+                ]
+            },
+            bin_dec: {
+                title: 'Konversi Biner ke Desimal (Ekspansi Bobot Pangkat 2ⁿ)',
+                shortName: 'Biner ➔ Desimal',
+                ytId: '_TkkjhMD8sM',
+                ytChannel: 'Matema Kita',
+                ytUrl: 'https://www.youtube.com/watch?v=_TkkjhMD8sM',
+                notes: 'Kalikan setiap bit biner dengan bobot pangkat 2ⁿ dimulai dari 2⁰ di ujung paling kanan, lalu jumlahkan seluruh hasilnya.',
+                steps: [
+                    { title: "Pengenalan Soal", desc: "Ubah biner 11001₂ ke sistem bilangan Desimal.", formula: "Soal: 11001₂ = ......₁₀ ?" },
+                    { title: "Langkah 1: Tentukan Bobot Bit", desc: "Beri bobot pangkat 2 pada tiap bit dari kanan ke kiri.", formula: "Bit:   1    1    0    0    1\nBobot: 2⁴   2³   2²   2¹   2⁰" },
+                    { title: "Langkah 2: Hitung Nilai Pangkat", desc: "Hitung nilai masing-masing perpangkatan basis dua.", formula: "2⁴ = 16 | 2³ = 8 | 2² = 4 | 2¹ = 2 | 2⁰ = 1" },
+                    { title: "Langkah 3: Kalikan Bit & Jumlahkan", desc: "Hanya hitung bobot yang bernilai bit 1.", formula: "(1×16) + (1×8) + (0×4) + (0×2) + (1×1)\n= 16 + 8 + 0 + 0 + 1" },
+                    { title: "Hasil Akhir", desc: "Jumlahkan seluruh hasil kali perkalian di atas.", formula: "Hasil: 11001₂ = 25₁₀  ✓ (SELESAI)" }
+                ]
+            },
+            dec_hex: {
+                title: 'Konversi Desimal ke Heksadesimal (Metode Bagi 16)',
+                shortName: 'Desimal ➔ Heksadesimal',
+                ytId: 'C7AkrIZ94lU',
+                ytChannel: 'Kelas Komputer Online',
+                ytUrl: 'https://www.youtube.com/watch?v=C7AkrIZ94lU',
+                notes: 'Bagi bilangan desimal dengan 16 secara berulang. Jika sisa antara 10 s/d 15, gunakan huruf A sampai F.',
+                steps: [
+                    { title: "Pengenalan Soal", desc: "Ubah desimal 254₁₀ menjadi Heksadesimal (Basis 16).", formula: "Soal: 254₁₀ = ......₁₆ ?" },
+                    { title: "Langkah 1: Pembagian Pertama", desc: "254 dibagi 16 = 15 sisa 14. Angka 14 dalam Heksadesimal adalah huruf E.", formula: "254 ÷ 16 = 15  [Sisa 14 ➔ Huruf 'E']" },
+                    { title: "Langkah 2: Pembagian Terakhir", desc: "15 dibagi 16 = 0 sisa 15. Angka 15 dalam Heksadesimal adalah huruf F.", formula: "15 ÷ 16 = 0    [Sisa 15 ➔ Huruf 'F']" },
+                    { title: "Hasil Akhir", desc: "Baca sisa pembagian dari bawah ke atas.", formula: "Hasil: 254₁₀ = FE₁₆  ✓ (SELESAI)" }
+                ]
+            },
+            bin_hex: {
+                title: 'Konversi Biner ke Heksadesimal (Metode Kelompok 4-Bit)',
+                shortName: 'Biner ➔ Heksadesimal',
+                ytId: 'CDyx6bCpvvI',
+                ytChannel: 'Wawan Aris Prasetyo',
+                ytUrl: 'https://www.youtube.com/watch?v=CDyx6bCpvvI',
+                notes: 'Kelompokkan bit biner dari kanan ke kiri masing-masing 4 bit. Ubah setiap kelompok 4-bit ke 1 karakter hex.',
+                steps: [
+                    { title: "Pengenalan Soal", desc: "Ubah biner 11010110₂ ke Heksadesimal.", formula: "Soal: 11010110₂ = ......₁₆ ?" },
+                    { title: "Langkah 1: Kelompokkan 4-Bit", desc: "Bagi biner dari arah kanan ke kiri menjadi 4 bit.", formula: "Grup 1 (Kiri): [1101]   |   Grup 2 (Kanan): [0110]" },
+                    { title: "Langkah 2: Hitung Nilai Grup", desc: "Ubah tiap 4-bit ke desimal, lalu ubah ke heksadesimal.", formula: "[1101] = 8+4+0+1 = 13 (Huruf D)\n[0110] = 0+4+2+0 = 6" },
+                    { title: "Hasil Akhir", desc: "Gabungkan karakter dari kiri ke kanan.", formula: "Hasil: 11010110₂ = D6₁₆  ✓ (SELESAI)" }
+                ]
+            },
+            oct_all: {
+                title: 'Konversi Oktal ke Desimal & Biner',
+                shortName: 'Oktal ➔ Desimal & Biner',
+                ytId: 'r60cVFneCeg',
+                ytChannel: 'Kelas Komputer Online',
+                ytUrl: 'https://www.youtube.com/watch?v=r60cVFneCeg',
+                notes: 'Gunakan kelipatan 8ⁿ untuk ke desimal, atau ubah setiap 1 digit oktal menjadi tepat 3 digit biner.',
+                steps: [
+                    { title: "Pengenalan Soal", desc: "Ubah bilangan Oktal 35₈ ke Desimal dan Biner.", formula: "Soal: 35₈ = ......₁₀ & ......₂ ?" },
+                    { title: "Langkah 1: Oktal ke Desimal", desc: "Kalikan digit dengan bobot 8ⁿ dari kanan.", formula: "(3 × 8¹) + (5 × 8⁰)\n= 24 + 5 = 29₁₀" },
+                    { title: "Langkah 2: Oktal ke Biner", desc: "Ubah masing-masing digit menjadi 3-bit biner.", formula: "Digit 3 = 011₂\nDigit 5 = 101₂" },
+                    { title: "Hasil Akhir", desc: "Gabungkan seluruh hasil konversi.", formula: "Hasil: 35₈ = 29₁₀ = 011101₂  ✓ (SELESAI)" }
+                ]
+            },
+            hex_bin: {
+                title: 'Konversi Heksadesimal ke Biner',
+                shortName: 'Heksadesimal ➔ Biner',
+                ytId: 'r60cVFneCeg',
+                ytChannel: 'Kelas Komputer Online',
+                ytUrl: 'https://www.youtube.com/watch?v=r60cVFneCeg',
+                notes: 'Ubah setiap 1 karakter heksadesimal menjadi tepat 4 bit biner (contoh: 2 -> 0010, F -> 1111).',
+                steps: [
+                    { title: "Pengenalan Soal", desc: "Ubah Heksadesimal 2F₁₆ menjadi bilangan Biner.", formula: "Soal: 2F₁₆ = ......₂ ?" },
+                    { title: "Langkah 1: Pisahkan Digit", desc: "Pisahkan tiap karakter heksadesimal.", formula: "Digit 1: 2   |   Digit 2: F (Nilai 15)" },
+                    { title: "Langkah 2: Ubah Menjadi 4 Bit", desc: "Ubah nilai tiap digit ke format 4-bit biner.", formula: "2₁₀ = 0010₂\nF (15₁₀) = 1111₂" },
+                    { title: "Hasil Akhir", desc: "Rangkaikan bit-bit tersebut menjadi satu.", formula: "Hasil: 2F₁₆ = 00101111₂  ✓ (SELESAI)" }
+                ]
+            }
+        };
+
+        let currentTopicKey = 'dec_bin';
+        let currentStepIndex = 0;
+
+        // State Global
+        let currentBits = [0, 0, 0, 0, 0, 0, 0, 0];
+        const bitWeights = [128, 64, 32, 16, 8, 4, 2, 1];
+        let currentQuizData = null;
+        let quizScore = 0;
+        let totalXP = 240;
+
+        window.onload = function() {
+            lucide.createIcons();
+            renderBitSwitches();
+            renderQuickTable();
+            generateNewQuizQuestion();
+            updateXPDisplay();
+            
+            // Inisialisasi Tutorial
+            updateTutorialInfo(currentTopicKey);
+
+            // Default konverter
+            document.getElementById('inputDec').value = '25';
+            convertFrom('dec', '25');
+        };
+
+        function updateXPDisplay() {
+            document.getElementById('xpCount').innerText = `${totalXP}XP`;
+        }
+
+        // --- SISTEM TUTORIAL & SIMULASI LANGKAH INTERAKTIF ---
+        function onSelectConversionChange(key) {
+            currentTopicKey = key;
+            currentStepIndex = 0;
+            resetYouTubePlayer();
+            updateTutorialInfo(key);
+        }
+
+        function updateTutorialInfo(key) {
+            const item = TUTORIAL_DATABASE[key];
+            if (!item) return;
+
+            // Info YouTube
+            document.getElementById('ytVideoTitle').innerText = item.title;
+            document.getElementById('ytChannelName').innerText = item.ytChannel;
+            document.getElementById('ytThumbnailImg').src = `https://img.youtube.com/vi/${item.ytId}/hqdefault.jpg`;
+            
+            const extYt = document.getElementById('externalYoutubeLink');
+            if (extYt) extYt.href = item.ytUrl;
+
+            // Catatan
+            document.getElementById('tutorialKeyNotes').innerText = item.notes;
+
+            // Update UI Simulasi Langkah
+            renderCurrentStep();
+            lucide.createIcons();
+        }
+
+        function renderCurrentStep() {
+            const item = TUTORIAL_DATABASE[currentTopicKey];
+            const steps = item.steps;
+            const current = steps[currentStepIndex];
+            const total = steps.length;
+
+            document.getElementById('animTopicTitle').innerText = item.shortName;
+            document.getElementById('stepProgressBadge').innerText = `Langkah ${currentStepIndex + 1}/${total}`;
+            document.getElementById('animStepHeader').innerText = current.title;
+            document.getElementById('animStepDesc').innerText = current.desc;
+            document.getElementById('animStepFormula').innerText = current.formula;
+
+            // Progress bar
+            const percent = ((currentStepIndex + 1) / total) * 100;
+            document.getElementById('animStepProgressBar').style.width = `${percent}%`;
+
+            // Tombol kembali & next
+            const prevBtn = document.getElementById('btnPrevStep');
+            const nextBtn = document.getElementById('btnNextStep');
+
+            if (currentStepIndex === 0) {
+                prevBtn.classList.add('opacity-50', 'pointer-events-none');
+            } else {
+                prevBtn.classList.remove('opacity-50', 'pointer-events-none');
+            }
+
+            if (currentStepIndex === total - 1) {
+                nextBtn.innerHTML = `<span>Mulai Ulang</span> <i data-lucide="rotate-ccw" class="w-4 h-4"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Langkah Berikutnya</span> <i data-lucide="chevron-right" class="w-4 h-4"></i>`;
+            }
+            lucide.createIcons();
+        }
+
+        function nextStepAnimation() {
+            const item = TUTORIAL_DATABASE[currentTopicKey];
+            if (currentStepIndex < item.steps.length - 1) {
+                currentStepIndex++;
+                renderCurrentStep();
+            } else {
+                currentStepIndex = 0;
+                renderCurrentStep();
+                showToast("Memulai ulang langkah!");
+            }
+        }
+
+        function prevStepAnimation() {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                renderCurrentStep();
+            }
+        }
+
+        function playYouTubeEmbed() {
+            const item = TUTORIAL_DATABASE[currentTopicKey];
+            const iframe = document.getElementById('youtubeIframe');
+            const poster = document.getElementById('youtubePosterCover');
+            const btnText = document.getElementById('btnPlayYtText');
+
+            // Gunakan parameter embed resmi
+            iframe.src = `https://www.youtube.com/embed/${item.ytId}?autoplay=1&rel=0&playsinline=1`;
+            iframe.classList.remove('hidden');
+            poster.classList.add('hidden');
+            if (btnText) btnText.innerText = "Memuat YouTube...";
+
+            showToast("Memutar video YouTube...");
+        }
+
+        function resetYouTubePlayer() {
+            const iframe = document.getElementById('youtubeIframe');
+            const poster = document.getElementById('youtubePosterCover');
+            const btnText = document.getElementById('btnPlayYtText');
+
+            if (iframe) {
+                iframe.src = "";
+                iframe.classList.add('hidden');
+            }
+            if (poster) poster.classList.remove('hidden');
+            if (btnText) btnText.innerText = "Putar di Sini";
+        }
+
+        // --- SAKLAR 8-BIT INTERAKTIF ---
+        function renderBitSwitches() {
+            const container = document.getElementById('bitSwitchContainer');
+            container.innerHTML = bitWeights.map((weight, idx) => {
+                const isActive = currentBits[idx] === 1;
+                return `
+                    <div onclick="toggleBit(${idx})" class="cursor-pointer group flex flex-col items-center">
+                        <span class="text-[9px] font-mono text-slate-400 mb-1">2<sup>${7 - idx}</sup></span>
+                        <div class="w-full py-2 rounded-lg border font-mono font-bold text-xs transition-all flex flex-col items-center justify-center ${
+                            isActive 
+                            ? 'bg-indigo-500 text-white border-indigo-400 shadow-sm shadow-indigo-500/50 scale-105' 
+                            : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-600'
+                        }">
+                            <span>${currentBits[idx]}</span>
+                        </div>
+                        <span class="text-[9px] font-mono text-indigo-300 mt-1 font-semibold">${weight}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleBit(index) {
+            currentBits[index] = currentBits[index] === 1 ? 0 : 1;
+            renderBitSwitches();
+            calculateBitsToInputs();
+        }
+
+        function calculateBitsToInputs() {
+            let total = 0;
+            currentBits.forEach((bit, i) => {
+                if (bit === 1) total += bitWeights[i];
+            });
+
+            document.getElementById('bitValueDisplay').innerText = `Dec: ${total}`;
+            document.getElementById('inputDec').value = total;
+            convertFrom('dec', total.toString());
+        }
+
+        function syncBitsFromDecimal(num) {
+            let n = parseInt(num) || 0;
+            if (n >= 0 && n <= 255) {
+                const binStr = n.toString(2).padStart(8, '0');
+                currentBits = binStr.split('').map(x => parseInt(x));
+            } else {
+                currentBits = [0, 0, 0, 0, 0, 0, 0, 0];
+            }
+            renderBitSwitches();
+            document.getElementById('bitValueDisplay').innerText = `Dec: ${n >= 0 && n <= 255 ? n : '>255'}`;
+        }
+
+        // --- MESIN KONVERSI & LANGKAH DETAIL ---
+        function convertFrom(type, value) {
+            const cleanVal = value.trim();
+            const decInput = document.getElementById('inputDec');
+            const binInput = document.getElementById('inputBin');
+            const octInput = document.getElementById('inputOct');
+            const hexInput = document.getElementById('inputHex');
+
+            if (cleanVal === "") {
+                if (type !== 'dec') decInput.value = "";
+                if (type !== 'bin') binInput.value = "";
+                if (type !== 'oct') octInput.value = "";
+                if (type !== 'hex') hexInput.value = "";
+                clearSteps();
+                return;
+            }
+
+            let decimalValue = NaN;
+
+            try {
+                if (type === 'dec') {
+                    if (!/^\d+$/.test(cleanVal)) throw new Error("Format Desimal tidak valid");
+                    decimalValue = parseInt(cleanVal, 10);
+                } else if (type === 'bin') {
+                    if (!/^[01]+$/.test(cleanVal)) throw new Error("Biner hanya terdiri dari 0 dan 1");
+                    decimalValue = parseInt(cleanVal, 2);
+                } else if (type === 'oct') {
+                    if (!/^[0-7]+$/.test(cleanVal)) throw new Error("Oktal hanya terdiri dari 0 hingga 7");
+                    decimalValue = parseInt(cleanVal, 8);
+                } else if (type === 'hex') {
+                    if (!/^[0-9a-fA-F]+$/.test(cleanVal)) throw new Error("Heksadesimal hanya terdiri dari 0-9 dan A-F");
+                    decimalValue = parseInt(cleanVal, 16);
+                }
+
+                if (isNaN(decimalValue) || decimalValue < 0) return;
+
+                if (type !== 'dec') decInput.value = decimalValue.toString(10);
+                if (type !== 'bin') binInput.value = decimalValue.toString(2);
+                if (type !== 'oct') octInput.value = decimalValue.toString(8);
+                if (type !== 'hex') hexInput.value = decimalValue.toString(16).toUpperCase();
+
+                syncBitsFromDecimal(decimalValue);
+                generateConversionSteps(type, cleanVal, decimalValue);
+
+            } catch (err) {
+                const steps = document.getElementById('stepsContainer');
+                steps.innerHTML = `
+                    <div class="bg-rose-50 text-rose-700 p-2.5 rounded-xl border border-rose-200 text-xs">
+                        ⚠️ ${err.message}
+                    </div>
+                `;
+            }
+        }
+
+        function clearConverter() {
+            document.getElementById('inputDec').value = "";
+            document.getElementById('inputBin').value = "";
+            document.getElementById('inputOct').value = "";
+            document.getElementById('inputHex').value = "";
+            currentBits = [0, 0, 0, 0, 0, 0, 0, 0];
+            renderBitSwitches();
+            document.getElementById('bitValueDisplay').innerText = `Dec: 0`;
+            clearSteps();
+            showToast("Form berhasil direset.");
+        }
+
+        function clearSteps() {
+            document.getElementById('stepsContainer').innerHTML = `
+                <p class="text-slate-400 font-sans italic text-center py-2 text-[11px]">
+                    Masukkan angka di atas untuk melihat langkah pembagian berulang atau ekspansi nilai tempat!
+                </p>
+            `;
+        }
+
+        function generateConversionSteps(fromType, inputStr, decVal) {
+            const container = document.getElementById('stepsContainer');
+            let html = "";
+
+            if (fromType === 'dec') {
+                html += `
+                    <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                        <div class="font-sans font-bold text-indigo-700 text-xs mb-1.5 flex items-center gap-1">
+                            <span>📌</span> Cara Desimal ke Biner (Metode Pembagian Berulang & Modulo 2):
+                        </div>
+                        <div class="space-y-1 text-[11px] leading-relaxed">
+                            ${generateDivisionSteps(decVal, 2)}
+                        </div>
+                        <p class="font-sans text-[10px] text-slate-500 mt-2">
+                            *Baca sisa bagi dari bawah ke paling atas: <span class="font-mono font-bold text-indigo-600">${decVal.toString(2)}₂</span>
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                        <div class="font-sans font-bold text-indigo-700 text-xs mb-1.5 flex items-center gap-1">
+                            <span>📌</span> Cara Desimal ke Heksadesimal (Bagi 16):
+                        </div>
+                        <div class="space-y-1 text-[11px] leading-relaxed">
+                            ${generateDivisionSteps(decVal, 16)}
+                        </div>
+                        <p class="font-sans text-[10px] text-slate-500 mt-2">
+                            *Hasil heksadesimal: <span class="font-mono font-bold text-indigo-600">${decVal.toString(16).toUpperCase()}₁₆</span>
+                        </p>
+                    </div>
+                `;
+            } else {
+                const base = fromType === 'bin' ? 2 : (fromType === 'oct' ? 8 : 16);
+                const baseName = fromType === 'bin' ? 'Biner' : (fromType === 'oct' ? 'Oktal' : 'Heksadesimal');
+
+                let expansionParts = [];
+                let calculationParts = [];
+                const len = inputStr.length;
+
+                for (let i = 0; i < len; i++) {
+                    const char = inputStr[i].toUpperCase();
+                    const digitVal = parseInt(char, base);
+                    const power = len - 1 - i;
+                    const weightVal = Math.pow(base, power);
+
+                    expansionParts.push(`(${char} × ${base}<sup>${power}</sup>)`);
+                    calculationParts.push(`${digitVal * weightVal}`);
+                }
+
+                html += `
+                    <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                        <div class="font-sans font-bold text-indigo-700 text-xs mb-1.5 flex items-center gap-1">
+                            <span>💡</span> Konversi ${baseName} ke Desimal (Ekspansi Bobot Pangkat Basis ${base}):
+                        </div>
+                        <div class="p-2 bg-slate-50 rounded-lg text-[11px] border border-slate-100 text-slate-700 leading-normal">
+                            <div><strong>1. Rumus Tempat:</strong></div>
+                            <div>= ${expansionParts.join(' + ')}</div>
+                            <div class="mt-1"><strong>2. Nilai Hasil Pangkat:</strong></div>
+                            <div>= ${calculationParts.join(' + ')}</div>
+                            <div class="mt-1 font-bold text-indigo-600">= ${decVal}₁₀</div>
+                        </div>
+                    </div>
+                `;
+
+                if (fromType === 'bin') {
+                    const paddedBin = inputStr.padStart(Math.ceil(inputStr.length / 4) * 4, '0');
+                    const nibbles = paddedBin.match(/.{1,4}/g) || [];
+                    const hexDigits = nibbles.map(nib => parseInt(nib, 2).toString(16).toUpperCase());
+
+                    html += `
+                        <div class="bg-white p-3 rounded-xl border border-indigo-100">
+                            <div class="font-sans font-bold text-indigo-700 text-xs mb-1 flex items-center gap-1">
+                                <span>⚡</span> Pintasan Biner ke Heksadesimal (Kelompokkan 4 Bit):
+                            </div>
+                            <div class="flex items-center space-x-2 mt-2">
+                                ${nibbles.map((nib, idx) => `
+                                    <div class="p-2 bg-indigo-50 border border-indigo-200 rounded-lg text-center flex-1">
+                                        <div class="font-bold text-indigo-900">${nib}</div>
+                                        <div class="text-[10px] text-indigo-600 mt-0.5">↓ Hex</div>
+                                        <div class="font-bold text-amber-600">${hexDigits[idx]}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <p class="font-sans text-[10px] text-slate-500 mt-2">
+                                Hasil Akhir: <span class="font-mono font-bold text-indigo-600">${hexDigits.join('')}₁₆</span>
+                            </p>
+                        </div>
+                    `;
+                }
+            }
+
+            container.innerHTML = html;
+        }
+
+        function generateDivisionSteps(value, divisor) {
+            let steps = [];
+            let current = value;
+            if (current === 0) return `<div>0 ÷ ${divisor} = 0 (Sisa 0)</div>`;
+
+            let safety = 0;
+            while (current > 0 && safety < 25) {
+                safety++;
+                let quotient = Math.floor(current / divisor);
+                let remainder = current % divisor;
+                let remainderStr = remainder.toString();
+                if (divisor === 16 && remainder >= 10) {
+                    remainderStr = `${remainder} [${remainder.toString(16).toUpperCase()}]`;
+                }
+
+                steps.push(`
+                    <div class="flex items-center justify-between py-0.5 border-b border-slate-50">
+                        <span>${current} ÷ ${divisor} = <strong>${quotient}</strong></span>
+                        <span class="text-indigo-600 font-bold">Sisa: ${remainderStr}</span>
+                    </div>
+                `);
+                current = quotient;
+            }
+            return steps.join('');
+        }
+
+        // --- TABEL REFERENSI CEPAT (0-15) ---
+        function renderQuickTable() {
+            const tbody = document.getElementById('quickTableBody');
+            let rows = "";
+            for (let i = 0; i <= 15; i++) {
+                rows += `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-1 px-2 font-bold text-slate-800">${i}</td>
+                        <td class="py-1 px-2 text-indigo-600 font-bold">${i.toString(2).padStart(4, '0')}</td>
+                        <td class="py-1 px-2 text-amber-600">${i.toString(8)}</td>
+                        <td class="py-1 px-2 text-purple-600 font-bold">${i.toString(16).toUpperCase()}</td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = rows;
+        }
+
+        // --- SISTEM KUIS SOAL ACAK ---
+        function generateNewQuizQuestion() {
+            const types = ['dec_to_bin', 'bin_to_dec', 'dec_to_hex', 'hex_to_dec'];
+            const chosenType = types[Math.floor(Math.random() * types.length)];
+            const randomVal = Math.floor(Math.random() * 50) + 5;
+
+            let questionText = "";
+            let correctAnswer = "";
+            let wrongOptions = new Set();
+
+            if (chosenType === 'dec_to_bin') {
+                questionText = `Desimal ${randomVal} ke Biner`;
+                correctAnswer = randomVal.toString(2);
+                wrongOptions.add((randomVal + 1).toString(2));
+                wrongOptions.add((randomVal - 1).toString(2));
+                wrongOptions.add((randomVal + 2).toString(2));
+            } else if (chosenType === 'bin_to_dec') {
+                const binStr = randomVal.toString(2);
+                questionText = `Biner (${binStr})₂ ke Desimal`;
+                correctAnswer = randomVal.toString(10);
+                wrongOptions.add((randomVal + 2).toString(10));
+                wrongOptions.add((randomVal - 1).toString(10));
+                wrongOptions.add((randomVal + 4).toString(10));
+            } else if (chosenType === 'dec_to_hex') {
+                questionText = `Desimal ${randomVal} ke Heksadesimal`;
+                correctAnswer = randomVal.toString(16).toUpperCase();
+                wrongOptions.add(((randomVal + 1).toString(16)).toUpperCase());
+                wrongOptions.add(((randomVal + 16).toString(16)).toUpperCase());
+                wrongOptions.add(((randomVal - 1).toString(16)).toUpperCase());
+            } else {
+                const hexStr = randomVal.toString(16).toUpperCase();
+                questionText = `Heksadesimal (${hexStr})₁₆ ke Desimal`;
+                correctAnswer = randomVal.toString(10);
+                wrongOptions.add((randomVal + 3).toString(10));
+                wrongOptions.add((randomVal - 2).toString(10));
+                wrongOptions.add((randomVal + 10).toString(10));
+            }
+
+            let options = Array.from(wrongOptions).filter(x => x !== correctAnswer).slice(0, 3);
+            options.push(correctAnswer);
+            options.sort(() => Math.random() - 0.5);
+
+            currentQuizData = {
+                question: questionText,
+                correct: correctAnswer,
+                options: options
+            };
+
+            document.getElementById('quizTargetQuestion').innerText = questionText;
+            document.getElementById('quizAnswerFeedback').classList.add('hidden');
+
+            const choicesContainer = document.getElementById('quizChoices');
+            choicesContainer.innerHTML = options.map((opt, i) => `
+                <button onclick="checkQuizAnswer('${opt}')" class="quiz-btn w-full p-3 rounded-xl border border-slate-200 text-xs font-mono font-bold text-left hover:border-indigo-500 hover:bg-indigo-50/50 transition active:scale-[0.99] flex items-center justify-between">
+                    <span>${opt}</span>
+                    <span class="w-4 h-4 rounded-full border border-slate-300"></span>
+                </button>
+            `).join('');
+        }
+
+        function checkQuizAnswer(selected) {
+            const isCorrect = selected === currentQuizData.correct;
+            const buttons = document.querySelectorAll('.quiz-btn');
+            const feedback = document.getElementById('quizAnswerFeedback');
+
+            buttons.forEach(btn => {
+                btn.onclick = null;
+                const text = btn.innerText.trim();
+                if (text === currentQuizData.correct) {
+                    btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-700');
+                    btn.innerHTML += `<span class="text-emerald-600 font-bold">✓</span>`;
+                } else if (text === selected) {
+                    btn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-700');
+                    btn.innerHTML += `<span class="text-rose-600 font-bold">✗</span>`;
+                }
+            });
+
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                quizScore += 10;
+                totalXP += 15;
+                updateXPDisplay();
+                document.getElementById('quizScoreText').innerText = `Skor: ${quizScore}`;
+                feedback.className = "p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
+                feedback.innerHTML = `<strong>Jawaban Benar!</strong> Selamat, kamu mendapatkan +15 XP! 🎉`;
+                showToast("+15 XP didapatkan!");
+            } else {
+                feedback.className = "p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200";
+                feedback.innerHTML = `<strong>Kurang tepat.</strong> Jawaban yang benar adalah <strong>${currentQuizData.correct}</strong>. Coba pelajari caranya di tab Konverter atau Tutorial!`;
+            }
+        }
+
+        // --- SISTEM 4 TAB & NAVIGASI BOTTOM BAR ---
+        function switchTab(tab) {
+            ['viewConverter', 'viewTheory', 'viewTutorial', 'viewQuiz'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            const tabIds = ['tabConverter', 'tabTheory', 'tabTutorial', 'tabQuiz'];
+            tabIds.forEach(id => {
+                const btn = document.getElementById(id);
+                btn.className = "flex flex-col items-center p-1.5 rounded-xl text-slate-400 hover:text-slate-600 transition flex-1";
+            });
+
+            if (tab === 'converter') {
+                document.getElementById('viewConverter').classList.remove('hidden');
+                document.getElementById('tabConverter').className = "flex flex-col items-center p-1.5 rounded-xl text-indigo-600 transition flex-1";
+            } else if (tab === 'theory') {
+                document.getElementById('viewTheory').classList.remove('hidden');
+                document.getElementById('tabTheory').className = "flex flex-col items-center p-1.5 rounded-xl text-indigo-600 transition flex-1";
+            } else if (tab === 'tutorial') {
+                document.getElementById('viewTutorial').classList.remove('hidden');
+                document.getElementById('tabTutorial').className = "flex flex-col items-center p-1.5 rounded-xl text-red-600 transition flex-1";
+                renderCurrentStep();
+            } else if (tab === 'quiz') {
+                document.getElementById('viewQuiz').classList.remove('hidden');
+                document.getElementById('tabQuiz').className = "flex flex-col items-center p-1.5 rounded-xl text-indigo-600 transition flex-1";
+            }
+            lucide.createIcons();
+            document.getElementById('mainContainer').scrollTop = 0;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2300);
+        }
+    </script>
+</body>
+</html>
